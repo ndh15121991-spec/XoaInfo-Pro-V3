@@ -29,7 +29,19 @@ jobs:
           dpkg-scanpackages --multiversion debs /dev/null > Packages
           gzip -k Packages
           bzip2 -k Packages
-          apt-ftparchive -o APT::FTPArchive::Release::Origin="XoaInfo Pro" -o APT::FTPArchive::Release::Label="XoaInfo Pro" -o APT::FTPArchive::Release::Architectures="iphoneos-arm64" -o APT::FTPArchive::Release::Description="Rootless local test profiles" release . > Release
+          {
+            printf 'Origin: XoaInfo Pro\nLabel: XoaInfo Pro\nSuite: stable\nVersion: 3.0\nCodename: stable\nArchitectures: iphoneos-arm64\nComponents: main\nDescription: Rootless local test profiles\n'
+            printf 'Date: %s\n' "$(date -Ru)"
+            for algo in MD5Sum SHA256; do
+              echo "$algo:"
+              for file in Packages Packages.gz Packages.bz2; do
+                if [ "$algo" = MD5Sum ]; then hash=$(md5sum "$file"); else hash=$(sha256sum "$file"); fi
+                printf ' %s %s %s\n' "${hash%% *}" "$(wc -c < "$file")" "$file"
+              done
+            done
+          } > Release
+          touch .nojekyll
+          cat Release
           printf '<html><meta charset="utf-8"><h1>XoaInfo Pro</h1><p>Sileo repository - Rootless</p><p>https://ndh15121991-spec.github.io/XoaInfo-Pro-V3/</p></html>' > index.html
       - uses: actions/configure-pages@v5
         with:
@@ -39,3 +51,14 @@ jobs:
           path: site
       - uses: actions/deploy-pages@v4
         id: deploy
+      - name: Verify public repository
+        run: |
+          base=https://ndh15121991-spec.github.io/XoaInfo-Pro-V3
+          curl -fsSL --retry 12 --retry-all-errors --retry-delay 10 "$base/Release" -o /tmp/release
+          cmp site/Release /tmp/release
+          curl -fsSL "$base/Packages.gz" -o /tmp/packages.gz
+          cmp site/Packages.gz /tmp/packages.gz
+          file=$(sed -n 's/^Filename: //p' site/Packages | head -1)
+          test -n "$file"
+          curl -fsSL "$base/$file" -o /tmp/package.deb
+          cmp "site/$file" /tmp/package.deb
