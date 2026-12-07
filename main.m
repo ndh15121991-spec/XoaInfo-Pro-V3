@@ -1,18 +1,46 @@
 #import <UIKit/UIKit.h>
 @interface Controller : UITableViewController
-@property NSMutableDictionary *profile;
+@property(nonatomic,strong) NSMutableDictionary *profile;
+@property(nonatomic,strong) NSArray *catalog;
 @end
 @implementation Controller
 -(NSString*)path:(NSString*)name {return [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:name];}
--(void)viewDidLoad { [super viewDidLoad]; self.title=@"XoaInfo Pro 3.0"; self.profile=[[NSDictionary dictionaryWithContentsOfFile:[self path:@"profile.plist"]] mutableCopy] ?: [@{@"Model":@"iPhone 15 Pro Max",@"iOS":@"18.0",@"Tên":@"Test iPhone",@"Locale":@"vi_VN"} mutableCopy]; }
--(NSInteger)numberOfSectionsInTableView:(UITableView*)t{return 2;}
--(NSInteger)tableView:(UITableView*)t numberOfRowsInSection:(NSInteger)s{return s?3:4;}
--(NSString*)tableView:(UITableView*)t titleForHeaderInSection:(NSInteger)s{return s?@"Dữ liệu nội bộ":@"Hồ sơ mô phỏng (chỉ trong app)";}
--(NSArray*)keys{return @[@"Model",@"iOS",@"Tên",@"Locale"];}
--(UITableViewCell*)tableView:(UITableView*)t cellForRowAtIndexPath:(NSIndexPath*)p {UITableViewCell*c=[[UITableViewCell alloc]initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil]; if(!p.section){NSString*k=[self keys][p.row];c.textLabel.text=k;c.detailTextLabel.text=self.profile[k];}else c.textLabel.text=@[@"Lưu RRS nội bộ",@"Restore nhanh",@"Reset hồ sơ"][p.row];c.accessoryType=UITableViewCellAccessoryDisclosureIndicator;return c;}
--(void)save { [self.profile writeToFile:[self path:@"profile.plist"] atomically:YES];[self.tableView reloadData];}
+-(void)viewDidLoad {
+ [super viewDidLoad]; self.title=@"XoaInfo Pro 3.1"; self.navigationController.navigationBar.prefersLargeTitles=YES;
+ self.catalog=@[
+ @[@"iPhone 11",@"iPhone12,1",@"A13 Bionic",@"4 GB",@"6.1 inch",@"15.7"],
+ @[@"iPhone 12",@"iPhone13,2",@"A14 Bionic",@"4 GB",@"6.1 inch",@"16.3"],
+ @[@"iPhone 13 Pro Max",@"iPhone14,3",@"A15 Bionic",@"6 GB",@"6.7 inch",@"16.5"],
+ @[@"iPhone 14 Pro Max",@"iPhone15,3",@"A16 Bionic",@"6 GB",@"6.7 inch",@"16.5"]];
+ self.profile=[[NSDictionary dictionaryWithContentsOfFile:[self path:@"profile.plist"]] mutableCopy];
+ if(!self.profile[@"Chip"]) [self apply:0];
+ if([[NSUserDefaults standardUserDefaults] boolForKey:@"autoRandom"]) [self randomize];
+ self.tableView.rowHeight=56;
+}
+-(void)save { [self.profile writeToFile:[self path:@"profile.plist"] atomically:YES]; [self.tableView reloadData]; }
+-(void)apply:(NSUInteger)i { NSArray *a=self.catalog[i]; self.profile=[@{@"Model":a[0],@"Identifier":a[1],@"Chip":a[2],@"RAM":a[3],@"Màn hình":a[4],@"iOS":a[5]} mutableCopy]; [self save]; }
+-(void)randomize { NSMutableArray *choices=[NSMutableArray array]; for(NSUInteger i=0;i<self.catalog.count;i++) if(![self.catalog[i][0] isEqual:self.profile[@"Model"]]) [choices addObject:@(i)]; if(choices.count){ [self.profile writeToFile:[self path:@"previous.plist"] atomically:YES]; [self apply:[choices[arc4random_uniform((uint32_t)choices.count)] unsignedIntegerValue]]; } }
+-(NSArray*)keys{return @[@"Model",@"Identifier",@"Chip",@"RAM",@"Màn hình",@"iOS"];}
+-(NSInteger)numberOfSectionsInTableView:(UITableView*)t{return 3;}
+-(NSInteger)tableView:(UITableView*)t numberOfRowsInSection:(NSInteger)s{return s==0?3:s==1?6:4;}
+-(NSString*)tableView:(UITableView*)t titleForHeaderInSection:(NSInteger)s{return @[@"Thao tác nhanh",@"Giới thiệu — thông số mô phỏng",@"Sao lưu và khôi phục"][s];}
+-(NSString*)tableView:(UITableView*)t titleForFooterInSection:(NSInteger)s{return s==1?@"Chỉ hiển thị trong XoaInfo Pro. Không thay đổi phần cứng hoặc thông tin hệ thống iOS.":nil;}
+-(void)toggle:(UISwitch*)sender {[[NSUserDefaults standardUserDefaults] setBool:sender.on forKey:@"autoRandom"];}
+-(UITableViewCell*)tableView:(UITableView*)t cellForRowAtIndexPath:(NSIndexPath*)p {
+ UITableViewCell*c=[[UITableViewCell alloc]initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
+ if(p.section==1){NSString*k=[self keys][p.row];c.textLabel.text=k;c.detailTextLabel.text=self.profile[k];c.selectionStyle=UITableViewCellSelectionStyleNone;}
+ else {NSArray *labels=p.section==0?@[@"Random ngay",@"Chọn model",@"Random khi mở app"]:@[@"Lưu RRS",@"Khôi phục RRS",@"Hồ sơ trước",@"Reset hồ sơ"];NSArray *icons=p.section==0?@[@"shuffle",@"iphone",@"bolt"]:@[@"square.and.arrow.down",@"clock.arrow.circlepath",@"arrow.uturn.backward",@"trash"];c.textLabel.text=labels[p.row];c.imageView.image=[UIImage systemImageNamed:icons[p.row]];c.imageView.tintColor=UIColor.systemBlueColor;c.accessoryType=UITableViewCellAccessoryDisclosureIndicator;if(p.section==0&&p.row==2){UISwitch *sw=[UISwitch new];sw.on=[[NSUserDefaults standardUserDefaults] boolForKey:@"autoRandom"];[sw addTarget:self action:@selector(toggle:) forControlEvents:UIControlEventValueChanged];c.accessoryView=sw;c.selectionStyle=UITableViewCellSelectionStyleNone;}}
+ return c;
+}
 -(void)message:(NSString*)s {UIAlertController*a=[UIAlertController alertControllerWithTitle:@"XoaInfo" message:s preferredStyle:UIAlertControllerStyleAlert];[a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];[self presentViewController:a animated:YES completion:nil];}
--(void)tableView:(UITableView*)t didSelectRowAtIndexPath:(NSIndexPath*)p {[t deselectRowAtIndexPath:p animated:YES];if(!p.section){NSString*k=[self keys][p.row];UIAlertController*a=[UIAlertController alertControllerWithTitle:k message:@"Giá trị kiểm thử nội bộ" preferredStyle:UIAlertControllerStyleAlert];[a addTextFieldWithConfigurationHandler:^(UITextField*f){f.text=self.profile[k];}];[a addAction:[UIAlertAction actionWithTitle:@"Hủy" style:UIAlertActionStyleCancel handler:nil]];[a addAction:[UIAlertAction actionWithTitle:@"Lưu" style:UIAlertActionStyleDefault handler:^(UIAlertAction*x){self.profile[k]=a.textFields.firstObject.text ?: @"";[self save];}]];[self presentViewController:a animated:YES completion:nil];}else if(p.row==0){BOOL ok=[self.profile writeToFile:[self path:@"rrs.plist"] atomically:YES];[self message:ok?@"Đã lưu":@"Lỗi lưu"];}else if(p.row==1){NSDictionary*d=[NSDictionary dictionaryWithContentsOfFile:[self path:@"rrs.plist"]];if(d){self.profile=[d mutableCopy];[self save];}else [self message:@"Chưa có bản sao"];}else{UIAlertController*a=[UIAlertController alertControllerWithTitle:@"Reset hồ sơ?" message:@"Chỉ xóa hồ sơ nội bộ." preferredStyle:UIAlertControllerStyleAlert];[a addAction:[UIAlertAction actionWithTitle:@"Hủy" style:UIAlertActionStyleCancel handler:nil]];[a addAction:[UIAlertAction actionWithTitle:@"Reset" style:UIAlertActionStyleDestructive handler:^(UIAlertAction*x){[self.profile removeAllObjects];[self save];}]];[self presentViewController:a animated:YES completion:nil];}}
+-(void)tableView:(UITableView*)t didSelectRowAtIndexPath:(NSIndexPath*)p {
+ [t deselectRowAtIndexPath:p animated:YES];
+ if(p.section==0){if(p.row==0){[self randomize];return;}if(p.row==1){UIAlertController*a=[UIAlertController alertControllerWithTitle:@"Chọn model mô phỏng" message:nil preferredStyle:UIAlertControllerStyleAlert];for(NSUInteger i=0;i<self.catalog.count;i++){[a addAction:[UIAlertAction actionWithTitle:self.catalog[i][0] style:UIAlertActionStyleDefault handler:^(UIAlertAction*x){[self.profile writeToFile:[self path:@"previous.plist"] atomically:YES];[self apply:i];}]];}[a addAction:[UIAlertAction actionWithTitle:@"Hủy" style:UIAlertActionStyleCancel handler:nil]];[self presentViewController:a animated:YES completion:nil];}return;}
+ if(p.section!=2)return;
+ if(p.row==0){[self message:[self.profile writeToFile:[self path:@"rrs.plist"] atomically:YES]?@"Đã lưu":@"Lỗi lưu"];return;}
+ if(p.row==3){[self apply:0];return;}
+ NSDictionary*d=[NSDictionary dictionaryWithContentsOfFile:[self path:p.row==1?@"rrs.plist":@"previous.plist"]];if(d[@"Chip"]){self.profile=[d mutableCopy];[self save];}else [self message:@"Chưa có bản sao tương thích"];
+}
 @end
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
 @property (nullable, nonatomic, strong) UIWindow *window;
