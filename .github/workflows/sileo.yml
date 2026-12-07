@@ -19,7 +19,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: XoaInfo-DEB
-          run-id: 47685273090
+          run-id: 47732260042
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: site/debs
       - run: |
@@ -30,7 +30,7 @@ jobs:
           gzip -k Packages
           bzip2 -k Packages
           {
-            printf 'Origin: XoaInfo Pro\nLabel: XoaInfo Pro\nSuite: stable\nVersion: 3.0\nCodename: stable\nArchitectures: iphoneos-arm64\nComponents: main\nDescription: Rootless local test profiles\n'
+            printf 'Origin: XoaInfo Pro\nLabel: XoaInfo Pro\nSuite: stable\nVersion: 3.1\nCodename: stable\nArchitectures: iphoneos-arm64\nComponents: main\nDescription: Rootless local test profiles\n'
             printf 'Date: %s\n' "$(date -Ru)"
             for algo in MD5Sum SHA256; do
               echo "$algo:"
