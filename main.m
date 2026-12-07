@@ -6,17 +6,26 @@
 @implementation Controller
 -(NSString*)path:(NSString*)name {return [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:name];}
 -(void)viewDidLoad {
- [super viewDidLoad]; self.title=@"XoaInfo Pro 3.1"; self.navigationController.navigationBar.prefersLargeTitles=YES;
+ [super viewDidLoad]; self.title=@"XoaInfo Pro 4.0"; self.navigationController.navigationBar.prefersLargeTitles=YES;
  self.catalog=@[
- @[@"iPhone 11",@"iPhone12,1",@"A13 Bionic",@"4 GB",@"6.1 inch",@"15.7"],
- @[@"iPhone 12",@"iPhone13,2",@"A14 Bionic",@"4 GB",@"6.1 inch",@"16.3"],
- @[@"iPhone 13 Pro Max",@"iPhone14,3",@"A15 Bionic",@"6 GB",@"6.7 inch",@"16.5"],
- @[@"iPhone 14 Pro Max",@"iPhone15,3",@"A16 Bionic",@"6 GB",@"6.7 inch",@"16.5"]];
+@[@"iPhone 14",@"iPhone14,7",@"A15 Bionic",@"6 GB",@"6.1 inch",@"26.1"],
+@[@"iPhone 14 Plus",@"iPhone14,8",@"A15 Bionic",@"6 GB",@"6.7 inch",@"26.1"],
+@[@"iPhone 14 Pro",@"iPhone15,2",@"A16 Bionic",@"6 GB",@"6.1 inch",@"26.1"],
+@[@"iPhone 14 Pro Max",@"iPhone15,3",@"A16 Bionic",@"6 GB",@"6.7 inch",@"26.1"],
+@[@"iPhone 15",@"iPhone15,4",@"A16 Bionic",@"6 GB",@"6.1 inch",@"26.1"],
+@[@"iPhone 15 Plus",@"iPhone15,5",@"A16 Bionic",@"6 GB",@"6.7 inch",@"26.1"],
+@[@"iPhone 15 Pro",@"iPhone16,1",@"A17 Pro",@"8 GB",@"6.1 inch",@"26.1"],
+@[@"iPhone 15 Pro Max",@"iPhone16,2",@"A17 Pro",@"8 GB",@"6.7 inch",@"26.1"],
+@[@"iPhone 16",@"iPhone17,3",@"A18",@"8 GB",@"6.1 inch",@"26.1"],
+@[@"iPhone 16 Plus",@"iPhone17,4",@"A18",@"8 GB",@"6.7 inch",@"26.1"],
+@[@"iPhone 16 Pro",@"iPhone17,1",@"A18 Pro",@"8 GB",@"6.3 inch",@"26.1"],
+@[@"iPhone 16 Pro Max",@"iPhone17,2",@"A18 Pro",@"8 GB",@"6.9 inch",@"26.1"]];
  self.profile=[[NSDictionary dictionaryWithContentsOfFile:[self path:@"profile.plist"]] mutableCopy];
- if(!self.profile[@"Chip"]) [self apply:0];
+ if(![self validProfile:self.profile]) [self apply:0];
  if([[NSUserDefaults standardUserDefaults] boolForKey:@"autoRandom"]) [self randomize];
  self.tableView.rowHeight=56;
 }
+-(BOOL)validProfile:(NSDictionary*)d { if(![d[@"iOS"] hasPrefix:@"26."]) return NO; for(NSArray*a in self.catalog) if([a[0] isEqual:d[@"Model"]]) return YES; return NO; }
 -(void)save { [self.profile writeToFile:[self path:@"profile.plist"] atomically:YES]; [self.tableView reloadData]; }
 -(void)apply:(NSUInteger)i { NSArray *a=self.catalog[i]; self.profile=[@{@"Model":a[0],@"Identifier":a[1],@"Chip":a[2],@"RAM":a[3],@"Màn hình":a[4],@"iOS":a[5]} mutableCopy]; [self save]; }
 -(void)randomize { NSMutableArray *choices=[NSMutableArray array]; for(NSUInteger i=0;i<self.catalog.count;i++) if(![self.catalog[i][0] isEqual:self.profile[@"Model"]]) [choices addObject:@(i)]; if(choices.count){ [self.profile writeToFile:[self path:@"previous.plist"] atomically:YES]; [self apply:[choices[arc4random_uniform((uint32_t)choices.count)] unsignedIntegerValue]]; } }
@@ -39,7 +48,7 @@
  if(p.section!=2)return;
  if(p.row==0){[self message:[self.profile writeToFile:[self path:@"rrs.plist"] atomically:YES]?@"Đã lưu":@"Lỗi lưu"];return;}
  if(p.row==3){[self apply:0];return;}
- NSDictionary*d=[NSDictionary dictionaryWithContentsOfFile:[self path:p.row==1?@"rrs.plist":@"previous.plist"]];if(d[@"Chip"]){self.profile=[d mutableCopy];[self save];}else [self message:@"Chưa có bản sao tương thích"];
+ NSDictionary*d=[NSDictionary dictionaryWithContentsOfFile:[self path:p.row==1?@"rrs.plist":@"previous.plist"]];if([self validProfile:d]){self.profile=[d mutableCopy];[self save];}else [self message:@"Chưa có bản sao tương thích"];
 }
 @end
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
