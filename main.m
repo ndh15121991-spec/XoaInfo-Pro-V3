@@ -4,9 +4,9 @@
 @property(nonatomic,strong) NSArray *catalog;
 @end
 @implementation Controller
--(NSString*)path:(NSString*)name {return [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:name];}
+-(NSString*)path:(NSString*)name {NSString *base=NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject; if(!base) base=[NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support"]; NSString *dir=[base stringByAppendingPathComponent:@"XoaInfoPro"]; NSError *error=nil; if(![[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:&error]) NSLog(@"XoaInfo storage: %@",error); return [dir stringByAppendingPathComponent:name];}
 -(void)viewDidLoad {
- [super viewDidLoad]; self.title=@"XoaInfo Pro 4.0"; self.navigationController.navigationBar.prefersLargeTitles=YES;
+ [super viewDidLoad]; self.title=@"XoaInfo Pro 4.0.1"; self.navigationController.navigationBar.prefersLargeTitles=YES;
  self.catalog=@[
 @[@"iPhone 14",@"iPhone14,7",@"A15 Bionic",@"6 GB",@"6.1 inch",@"26.1"],
 @[@"iPhone 14 Plus",@"iPhone14,8",@"A15 Bionic",@"6 GB",@"6.7 inch",@"26.1"],
