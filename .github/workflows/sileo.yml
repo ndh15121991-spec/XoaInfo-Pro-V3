@@ -1,0 +1,41 @@
+name: Publish Sileo source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sileo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: XoaInfo-DEB
+          run-id: 47685273090
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: site/debs
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils
+          cd site
+          dpkg-scanpackages --multiversion debs /dev/null > Packages
+          gzip -k Packages
+          bzip2 -k Packages
+          apt-ftparchive -o APT::FTPArchive::Release::Origin="XoaInfo Pro" -o APT::FTPArchive::Release::Label="XoaInfo Pro" -o APT::FTPArchive::Release::Architectures="iphoneos-arm64" -o APT::FTPArchive::Release::Description="Rootless local test profiles" release . > Release
+          printf '<html><meta charset="utf-8"><h1>XoaInfo Pro</h1><p>Sileo repository - Rootless</p><p>https://ndh15121991-spec.github.io/XoaInfo-Pro-V3/</p></html>' > index.html
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy
