@@ -1,0 +1,15 @@
+Package: com.local.xoainfopro
+Version: 4.0.1
+Architecture: iphoneos-arm64
+Maintainer: Local Developer
+Installed-Size: 92
+Filename: debs/com.local.xoainfopro_4.0.1_iphoneos-arm64.deb
+Size: 9988
+MD5sum: ea7fcd85b6ec52ad203ab002d0bb786f
+SHA1: 007b7ee025c5c5f16393b22261481e87a1af2bd3
+SHA256: 06de9e89b7f71393f43e0e6e722477b770658dc43a0e191e5172d23d9e34361d
+Section: Utilities
+Description: Local test profile and data manager
+Author: Local Developer
+Name: XoaInfo Pro
+

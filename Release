@@ -1,0 +1,17 @@
+Origin: XoaInfo Pro
+Label: XoaInfo Pro
+Suite: stable
+Version: 4.0.1
+Codename: stable
+Architectures: iphoneos-arm64
+Components: main
+Description: Rootless local test profiles
+Date: Mon, 07 Dec 2026 02:27:06 +0000
+MD5Sum:
+ 21a98aa28b16ffce90cb8c8f10d1cbff 465 Packages
+ 38b61539fbcac7f0cb944df57c9207e2 341 Packages.gz
+ 58aeb5de9e8637f25441ef556b73c5ef 367 Packages.bz2
+SHA256:
+ 1649bd7372b8798b7c770dffda4a02751369d1467da1d80467f13299b7fbdf34 465 Packages
+ 6909c80a8a01b16201230aa6413e89b6d9a16d5519fe12b8ace2791afd366af9 341 Packages.gz
+ 68dd30996cfc52bf63d2724a6e158c5fbaee12a85346d34febbb98de4bd5ae76 367 Packages.bz2

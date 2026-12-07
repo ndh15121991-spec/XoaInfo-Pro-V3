@@ -1,8 +1,0 @@
-Package: com.local.xoainfopro
-Name: XoaInfo Pro
-Version: 4.0.1
-Architecture: iphoneos-arm64
-Description: Local test profile and data manager
-Maintainer: Local Developer
-Author: Local Developer
-Section: Utilities
